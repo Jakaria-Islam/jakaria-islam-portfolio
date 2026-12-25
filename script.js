@@ -107,3 +107,37 @@ if (hero && visualField && !window.matchMedia("(prefers-reduced-motion: reduce)"
     visualField.style.setProperty("--cursor-y", "0px");
   });
 }
+
+const about = document.querySelector("#about");
+
+if (about && !reduceMotion) {
+  about.addEventListener("pointermove", (event) => {
+    const bounds = about.getBoundingClientRect();
+    about.style.setProperty("--x", `${event.clientX - bounds.left}px`);
+    about.style.setProperty("--y", `${event.clientY - bounds.top}px`);
+  });
+
+  about.addEventListener("pointerleave", () => {
+    about.style.setProperty("--x", "50%");
+    about.style.setProperty("--y", "50%");
+  });
+
+  const updateAboutProgress = () => {
+    const bounds = about.getBoundingClientRect();
+    const viewport = window.innerHeight;
+    const progress = Math.min(1, Math.max(0, (viewport - bounds.top) / (viewport + bounds.height)));
+    about.style.setProperty("--scroll-progress", progress.toFixed(3));
+    about.style.setProperty("--watermark-drift", `${(progress - 0.5) * 28}px`);
+  };
+
+  updateAboutProgress();
+  window.addEventListener("scroll", updateAboutProgress, { passive: true });
+
+  document.querySelectorAll(".capability-chips button").forEach((chip) => {
+    chip.addEventListener("pointermove", (event) => {
+      const bounds = chip.getBoundingClientRect();
+      chip.style.setProperty("--chip-x", `${event.clientX - bounds.left}px`);
+      chip.style.setProperty("--chip-y", `${event.clientY - bounds.bottom + bounds.height}px`);
+    });
+  });
+}
