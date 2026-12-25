@@ -35,6 +35,60 @@ document.querySelectorAll(".proof-strip .stat-item").forEach((item, index) => {
 });
 document.getElementById("year").textContent = new Date().getFullYear();
 
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (!reduceMotion) {
+  const heroEntranceTargets = [
+    [".hero-copy .eyebrow", 0],
+    [".hero h1", 100],
+    [".hero-lede", 210],
+    [".hero-actions", 320],
+    [".hero-card", 180],
+  ];
+
+  heroEntranceTargets.forEach(([selector, delay]) => {
+    const target = document.querySelector(selector);
+    if (!target) return;
+    target.classList.add("hero-enter");
+    target.style.animationDelay = `${delay}ms`;
+  });
+}
+
+const statObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const stat = entry.target;
+      statObserver.unobserve(stat);
+
+      if (reduceMotion) return;
+
+      const text = stat.querySelector("strong")?.textContent || "";
+      const match = text.match(/^(\d+)/);
+      if (!match) return;
+
+      const strong = stat.querySelector("strong");
+      const target = Number(match[1]);
+      const suffix = text.slice(match[0].length);
+      const start = performance.now();
+      const duration = 650;
+
+      const animate = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        strong.textContent = `${Math.round(target * eased)}${suffix}`;
+        if (progress < 1) requestAnimationFrame(animate);
+      };
+
+      strong.textContent = `0${suffix}`;
+      requestAnimationFrame(animate);
+    });
+  },
+  { threshold: 0.45 }
+);
+
+document.querySelectorAll(".proof-strip .stat-item").forEach((stat) => statObserver.observe(stat));
+
 const hero = document.querySelector(".hero");
 const visualField = document.querySelector(".visual-field");
 
