@@ -29,6 +29,10 @@ const observer = new IntersectionObserver(
 );
 
 document.querySelectorAll(".reveal").forEach((element) => observer.observe(element));
+
+document.querySelectorAll(".proof-strip .stat-item").forEach((item, index) => {
+  item.style.transitionDelay = `${index * 90}ms`;
+});
 document.getElementById("year").textContent = new Date().getFullYear();
 
 const hero = document.querySelector(".hero");
