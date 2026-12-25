@@ -669,6 +669,11 @@ footer {
   letter-spacing: .11em;
   border-bottom: 1px solid transparent;
 }
+.section-label:not(.about-eyebrow) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  text-transform: none;
+  letter-spacing: .11em;
+}
 .about-eyebrow::after {
   content: "";
   position: absolute;
